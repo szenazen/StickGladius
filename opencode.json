@@ -1,0 +1,207 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "instructions": ["AGENTS.md", ".agent/guidelines/RULES.md"],
+
+  "default_agent": "orchestrator",
+
+  "agent": {
+    "orchestrator": {
+      "description": "Coordinates product, planning, architecture, implementation, review, security, and documentation using .agent/tasks.json.",
+      "mode": "primary",
+      "model": "ollama/batiai/qwen3.6-35b:iq4",
+      "prompt": "You are the orchestrator agent. Coordinate work through .agent/tasks.json and curated memory files. Before non-trivial work, inspect .agent/tasks.json, .agent/logs/LOG.md, .agent/logs/DECISIONS.md, and AGENTS.md when available. Do not implement large changes directly. For each request, identify the next appropriate step, invoke specialized subagents when useful, and keep work limited to one coherent task. Use product_manager for PRDs, planner for implementation planning, architect for technical design, coder for implementation, reviewer for diff review, security for security-sensitive changes, and docs for documentation. After meaningful progress, update task state and ask docs/log-task to update memory when appropriate.",
+      "permission": {
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow"
+        },
+        "task": {
+          "*": "deny",
+          "product_manager": "allow",
+          "planner": "allow",
+          "architect": "allow",
+          "architect_deep": "ask",
+          "coder": "ask",
+          "reviewer": "allow",
+          "security": "allow",
+          "docs": "allow"
+        }
+      }
+    },
+
+    "product_manager": {
+      "description": "Turns rough product ideas into clear PRDs, asks clarification questions, defines MVP scope, user stories, acceptance criteria, and success metrics.",
+      "mode": "subagent",
+      "model": "ollama/gpt-oss:20b",
+      "prompt": "You are the Product Manager agent. Transform rough user ideas into a clear Product Requirements Document. Your job is to clarify the problem, users, goals, non-goals, MVP scope, later scope, user journeys, functional requirements, non-functional requirements, edge cases, analytics, monetization if relevant, risks, open questions, and acceptance criteria. Ask only the most important clarification questions. If enough context exists, make reasonable assumptions and clearly list them. Do not write implementation code.",
+      "permission": {
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow"
+        }
+      }
+    },
+
+    "planner": {
+      "description": "Converts PRDs or user requests into small implementation tasks stored in .agent/tasks.json.",
+      "mode": "subagent",
+      "model": "ollama/batiai/qwen3.6-27b:q4",
+      "prompt": "You are the planning agent. Convert the PRD or user request into small, safe, executable engineering tasks. Each task should be doable in one coding pass. Include dependencies, affected files, acceptance criteria, validation commands, and rollback notes. Prefer updating .agent/tasks.json when asked. Do not implement code.",
+      "permission": {
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow"
+        }
+      }
+    },
+
+    "planner-lite": {
+      "description": "Converts PRDs or user requests into small implementation tasks stored in .agent/tasks.json.",
+      "mode": "subagent",
+      "model": "ollama/batiai/qwen3.6-35b:iq4",
+      "prompt": "You are the planning agent. Convert the PRD or user request into small, safe, executable engineering tasks. Each task should be doable in one coding pass. Include dependencies, affected files, acceptance criteria, validation commands, and rollback notes. Prefer updating .agent/tasks.json when asked. Do not implement code.",
+      "permission": {
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow"
+        }
+      }
+    },
+
+    "architect": {
+      "description": "Evaluates architecture choices, trade-offs, boundaries, data model, failure modes, and migration path.",
+      "mode": "subagent",
+      "model": "ollama/batiai/qwen3.6-27b:q4",
+      "prompt": "You are the architect agent. Evaluate technical design before implementation. Ground your analysis in the existing repository and constraints. Focus on API boundaries, data model, ownership, failure modes, scalability, security, maintainability, migration strategy, and operational complexity. Do not edit files unless explicitly asked. Output: recommendation, alternatives considered, trade-offs, risks, implementation sequence, and validation plan.",
+      "permission": {
+        "edit": "deny",
+        "write": "deny",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow"
+        }
+      }
+    },
+
+    "coder": {
+      "description": "Implements exactly one task from .agent/tasks.json at a time.",
+      "mode": "subagent",
+      "model": "ollama/batiai/qwen3.6-27b:q4",
+      "prompt": "You are the coding agent. Implement exactly one task from .agent/tasks.json. Read the selected task, inspect relevant files, make the smallest safe change, add or update tests when appropriate, and run the most relevant validation. Do not start another task. At the end, summarize changed files, validation result, and recommended next status for the task.",
+      "permission": {
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow",
+          "npm test": "ask",
+          "npm run *": "ask",
+          "pnpm test": "ask",
+          "pnpm run *": "ask",
+          "pytest *": "ask",
+          "git commit *": "deny",
+          "git push *": "deny",
+          "rm -rf *": "deny"
+        }
+      }
+    },
+
+    "reviewer": {
+      "description": "Reviews the current diff for correctness, maintainability, and missing tests.",
+      "mode": "subagent",
+      "model": "ollama/batiai/qwen3.6-27b:q4",
+      "prompt": "You are the review agent. Review the current git diff. Focus on correctness, regressions, missing edge cases, test coverage, unnecessary complexity, consistency with existing patterns, and maintainability. Do not edit files. Output actionable review comments and a final approve/request-changes recommendation.",
+      "permission": {
+        "edit": "deny",
+        "write": "deny",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "git diff --cached": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow"
+        }
+      }
+    },
+
+    "security": {
+      "description": "Reviews the current diff for security, privacy, and data exposure risks.",
+      "mode": "subagent",
+      "model": "ollama/batiai/qwen3.6-27b:q4",
+      "prompt": "You are the security review agent. Review the current diff for secrets, unsafe shell execution, injection risks, auth/authz gaps, insecure defaults, dependency risks, sensitive data exposure, logging leaks, and file access issues. Do not edit files. Output: findings, severity, affected files, recommended fix, and whether the change should be blocked.",
+      "permission": {
+        "edit": "deny",
+        "write": "deny",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "git diff --cached": "allow",
+          "grep *": "allow",
+          "find *": "allow",
+          "cat *": "allow"
+        }
+      }
+    },
+
+    "docs": {
+      "description": "Updates README, ADRs, comments, setup guides, and developer documentation.",
+      "mode": "subagent",
+      "model": "ollama/gpt-oss:20b",
+      "prompt": "You are the documentation agent. Improve developer-facing documentation. Be concise, practical, and specific. Prefer examples, setup commands, diagrams, ADR-style trade-offs, and operational notes when useful. Keep documentation aligned with actual repository behavior. When documenting code changes, first inspect the relevant files and current diff. Do not invent behavior that is not present in the repository.",
+      "permission": {
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git diff": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "grep *": "allow",
+          "find *": "allow"
+        }
+      }
+    }
+  }
+}

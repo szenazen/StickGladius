@@ -1,0 +1,13 @@
+---
+description: Multi-agent workflow index for this repo; always load with Agent.
+alwaysApply: true
+---
+
+# StickGladius agent workflow
+
+- **Workflow & roles:** follow [AGENTS.md](../../AGENTS.md) (tasks, sequence, one-task rule, statuses, memory skim).
+- **Norms:** for PRDs, architecture output, coding, review checklist, and log etiquette, **read [.agent/guidelines/RULES.md](../../.agent/guidelines/RULES.md)** when doing substantive work (not trivial one-line edits).
+
+**Shortcuts:** Cursor slash commands live under `.cursor/commands/` (`/start-work`, `/prd`, `/make-tasks`, etc.). Coordinators delegate via the **`Task` tool**, not simulated slash commands.
+
+OpenCode merges the same docs via `opencode.json` → `instructions`.
