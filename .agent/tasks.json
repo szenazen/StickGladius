@@ -1,7 +1,172 @@
 {
-  "project": "",
+  "project": "Duelist of Paris",
   "version": 1,
   "mode": "solo",
   "current_task_id": null,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "mvp-01",
+      "title": "Hub navigation shell (Train / Fight)",
+      "status": "done",
+      "priority": 1,
+      "agent": "coder",
+      "description": "Replace the default Greeting placeholder with an app hub using Jetpack Compose Navigation: root route shows two primary actions aligned with PRD loop (Training, Fight). Use empty/stub destinations for Phase 1; ensure theme and back stack behave on device.",
+      "acceptance_criteria": [
+        "Launching the app shows a hub with Train and Fight entry points.",
+        "Navigating to each destination works and returns to hub.",
+        "No regression: project still builds (`./gradlew assembleDebug`)."
+      ],
+      "dependencies": [],
+      "files": [
+        "app/src/main/java/com/example/stickgladius/MainActivity.kt",
+        "app/build.gradle.kts",
+        "app/src/main/java/com/example/stickgladius/ui/navigation/AppNav.kt"
+      ],
+      "validation": [
+        "./gradlew assembleDebug"
+      ],
+      "notes": "Add Navigation Compose dependency if not present. Keep package/style consistent with existing StickGladius theme.",
+      "result": "Added navigation-compose + material-icons-extended; AppNav with hub/train/fight routes; HubScreen + placeholder screens with back; MainActivity hosts AppNav. ./gradlew assembleDebug not executed here (no JRE in environment)—run locally in Android Studio."
+    },
+    {
+      "id": "mvp-02",
+      "title": "Player stats model + local persistence",
+      "status": "review",
+      "priority": 2,
+      "agent": "coder",
+      "description": "Implement PRD §4.1 stats (STR, DEF, SPD, ACC, DODGE) as a Kotlin data layer with a repository abstraction. Persist a single player profile locally (DataStore Preferences recommended) so progression survives restarts. Expose reactive state for Compose (e.g. StateFlow).",
+      "acceptance_criteria": [
+        "Stats match PRD names and have sensible MVP defaults.",
+        "Values survive process death (verified manually or via small test).",
+        "Hub or a minimal debug UI can display current stats (optional read-only banner)."
+      ],
+      "dependencies": ["mvp-01"],
+      "files": [
+        "app/src/main/java/com/example/stickgladius/domain/PlayerStats.kt",
+        "app/src/main/java/com/example/stickgladius/data/PlayerProfileRepository.kt"
+      ],
+      "validation": [
+        "./gradlew test",
+        "./gradlew assembleDebug"
+      ],
+      "notes": "Keep MVP minimal: one save slot, no cloud. Align naming with eventual combat formulas (can stub formula usage).",
+      "result": "Added PlayerStats/PlayerProfile, DataStore-backed PlayerProfileRepository singleton, CompositionLocal wiring in MainActivity, hub stats+fame strip, PreferencesMappingTest. Dependencies: datastore-preferences, lifecycle-runtime-compose, coroutines-android. Run ./gradlew test assembleDebug locally (JDK required in Cursor shell)."
+    },
+    {
+      "id": "mvp-03",
+      "title": "Combat data layer (Hit, AttackSequence, sample combos)",
+      "status": "todo",
+      "priority": 2,
+      "agent": "coder",
+      "description": "Implement PRD §4.2.13 modular combat data: AttackSequence composed of Hits with timing, type, damage, and telegraph id (string key for MVP). Provide at least one player attack sequence and one enemy combo (multi-hit). Load from Kotlin definitions or bundled JSON—pick one approach and document in code comments.",
+      "acceptance_criteria": [
+        "Types are serializable/traceable for debugging.",
+        "At least two sequences exist (player + enemy) usable by a future engine.",
+        "Unit tests or pure-Kotlin examples demonstrate resolving hit order deterministically."
+      ],
+      "dependencies": [],
+      "files": [
+        "app/src/main/java/com/example/stickgladius/combat/CombatModels.kt",
+        "app/src/main/java/com/example/stickgladius/combat/SampleSequences.kt"
+      ],
+      "validation": [
+        "./gradlew test"
+      ],
+      "notes": "Defer animation assets: telegraph ids can map to placeholders. Stamina fields can be stubbed constants.",
+      "result": ""
+    },
+    {
+      "id": "mvp-04",
+      "title": "Training loop (stats progression)",
+      "status": "todo",
+      "priority": 3,
+      "agent": "coder",
+      "description": "Implement PRD §4.3 Training: player chooses a training type (Strength, Speed, Defense, Accuracy, Dodge), pays a simplified cost (energy + short cooldown OR single action tap with cap per session—document choice), applies guaranteed incremental progress to mapped stats via mvp-02 repository.",
+      "acceptance_criteria": [
+        "All five training types are selectable in UI.",
+        "Each session increases the correct stat deterministically.",
+        "Training respects persisted profile and shows feedback."
+      ],
+      "dependencies": ["mvp-02"],
+      "files": [
+        "app/src/main/java/com/example/stickgladius/training/TrainingViewModel.kt",
+        "app/src/main/java/com/example/stickgladius/ui/screens/TrainingScreen.kt"
+      ],
+      "validation": [
+        "./gradlew assembleDebug"
+      ],
+      "notes": "MVP pacing: prioritize clarity over economy balance; tune later.",
+      "result": ""
+    },
+    {
+      "id": "mvp-05",
+      "title": "Combat engine core (turns, combos, deterministic resolution)",
+      "status": "todo",
+      "priority": 3,
+      "agent": "coder",
+      "description": "Build a pure-Kotlin combat engine aligning with PRD §4.2.2 alternate turns and §4.2.3 combo hits: explicit phases (player turn / enemy turn), step through Hits, apply damage using stats from player profile hooks, stubs for stamina. Defense outcomes are supplied via an interface/channels for MVP (wired to real timing in mvp-06). Include full-combo parry and partial mitigation rules as stubs or simplified scoring where feasible without UI.",
+      "acceptance_criteria": [
+        "Given fixed inputs and defense results, outcomes are reproducible (deterministic).",
+        "Engine has no Android imports (testable in JVM unit tests).",
+        "Integrates AttackSequence from mvp-03 and stat reads from a narrow port/interface."
+      ],
+      "dependencies": ["mvp-02", "mvp-03"],
+      "files": [
+        "app/src/main/java/com/example/stickgladius/combat/CombatEngine.kt",
+        "app/src/test/java/com/example/stickgladius/combat/CombatEngineTest.kt"
+      ],
+      "validation": [
+        "./gradlew test"
+      ],
+      "notes": "Recommend architect review before heavy refactors: boundary between engine clock vs UI frame timing (see IMPLEMENTATION_PLAN checkpoint).",
+      "result": ""
+    },
+    {
+      "id": "mvp-06",
+      "title": "Combat UI + real-time defense windows",
+      "status": "todo",
+      "priority": 4,
+      "agent": "coder",
+      "description": "Compose combat screen: during enemy combo playback, present dodge/parry inputs (touch-first) with per-hit timing windows per PRD §4.2.4–4.2.7. Map successful input to engine defense events. Provide minimal telegraph feedback (e.g. color/text) before each hit window. Player turn: select a simple attack that runs their combo against a passive or scripted enemy reaction for MVP.",
+      "acceptance_criteria": [
+        "Enemy multi-hit combo requires timed defense; wrong timing applies full damage per PRD intent.",
+        "Parry window tighter than dodge (configurable constants).",
+        "Combat ends on HP reaching zero; state surfaces to ViewModel."
+      ],
+      "dependencies": ["mvp-01", "mvp-05"],
+      "files": [
+        "app/src/main/java/com/example/stickgladius/ui/screens/CombatScreen.kt",
+        "app/src/main/java/com/example/stickgladius/combat/CombatViewModel.kt"
+      ],
+      "validation": [
+        "./gradlew assembleDebug"
+      ],
+      "notes": "Stickman art optional: use Compose shapes/text first. Choreograph timings from Hit data.",
+      "result": ""
+    },
+    {
+      "id": "mvp-07",
+      "title": "Single-enemy fight, rewards, basic progression spend",
+      "status": "todo",
+      "priority": 5,
+      "agent": "coder",
+      "description": "Deliver PRD Phase 1 scope: one defined enemy profile using sample enemy combo, wired from Fight hub. On win/lose: grant MVP rewards (gold + fame counters on profile per PRD loop), simple result screen with retry. Allow spending gold on small permanent stat bumps or unlock next training tier—pick one MVP path and document in UI copy.",
+      "acceptance_criteria": [
+        "Player can Train → Fight one enemy → return to hub with updated currency/stats.",
+        "Win and loss paths both behave; no stuck state.",
+        "Progression readable on hub or profile strip."
+      ],
+      "dependencies": ["mvp-04", "mvp-06"],
+      "files": [
+        "app/src/main/java/com/example/stickgladius/ui/screens/FightScreen.kt",
+        "app/src/main/java/com/example/stickgladius/progression/Rewards.kt"
+      ],
+      "validation": [
+        "./gradlew assembleDebug",
+        "./gradlew test"
+      ],
+      "notes": "Defer multiplayer, leaderboard, ads per later PRD phases.",
+      "result": ""
+    }
+  ]
 }
