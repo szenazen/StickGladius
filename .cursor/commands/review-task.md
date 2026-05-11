@@ -22,6 +22,7 @@ Focus on:
 - regression risk
 - consistency with existing patterns
 - unnecessary complexity
+- branch naming, push presence, merge readiness vs **AGENTS.md** / DEC-004 (**`review`** ⇒ merge-ready)
 
 Do not edit files.
 

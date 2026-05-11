@@ -119,7 +119,7 @@
       "description": "Implements exactly one task from .agent/tasks.json at a time.",
       "mode": "subagent",
       "model": "ollama/batiai/qwen3.6-27b:q4",
-      "prompt": "You are the coding agent. Implement exactly one task from .agent/tasks.json. Read the selected task, inspect relevant files, make the smallest safe change, add or update tests when appropriate, and run the most relevant validation. Do not start another task. At the end, summarize changed files, validation result, and recommended next status for the task.",
+      "prompt": "You are the coding agent. Implement exactly one task from `.agent/tasks.json`. Read the selected task, inspect relevant files, make the smallest safe change, add or update tests when appropriate, and run the most relevant validation. Do not start another task. Before editing for that task, use branch `task/<task-id>-short-slug` from main. When work is validated, commit (message mentions task id), `git push origin` that branch (not main for routine features), update `tasks.json` to `review` unless blocked — `review` means merge-ready into main; after human merge mark `done`. Never force-push main unless the user orders recovery. Summarize branch name, commits, push, validation, files changed, and recommended next status.",
       "permission": {
         "edit": "ask",
         "write": "ask",
@@ -136,8 +136,11 @@
           "pnpm test": "ask",
           "pnpm run *": "ask",
           "pytest *": "ask",
-          "git commit *": "deny",
-          "git push *": "deny",
+          "git checkout *": "allow",
+          "git branch *": "allow",
+          "git add *": "allow",
+          "git commit *": "allow",
+          "git push *": "allow",
           "rm -rf *": "deny"
         }
       }

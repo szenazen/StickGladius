@@ -53,6 +53,16 @@ This file is the **workflow index**. Detailed PRD, architecture, coding, and rev
 
 **Before coding:** Read `tasks.json`. Pick highest-priority `todo` with dependencies `done`. Set `in_progress` when editing. **After:** Add a short `result`; set `review` unless validation failed → then `blocked` with reason.
 
+## Git branches and merges (coder)
+
+- **One task → one branch** off **`main`** (or the repo’s agreed default integration branch): e.g. `task/mvp-02-player-profile`. Create/checkout that branch **before** code changes for the task.
+- **Atomic handoff:** when work is ready for human review, make a **focused commit** (prefer one coherent commit; a short numbered series is OK if each is purposeful), **push** to **`origin`**, and set the task status to **`review`** in `tasks.json`. Put the **task `id`** in the commit subject or body (e.g. `mvp-02: persist player profile`).
+- **`review` means merge-ready** for that branch — CI/commands green, acceptance criteria addressed. After a human **merges to `main`**, flip the task to **`done`**.
+- **No scope mixing:** avoid unrelated fixes on the same task branch unless the human explicitly folds them in.
+- **Direct pushes to `main`** only for agreed hotfixes/doc-only edits; default feature flow is branch → PR/merge → `done`.
+
+(OpenCode inherits this via merged instructions; Cursor also has [`.cursor/rules/agent-workflow.mdc`](./.cursor/rules/agent-workflow.mdc). Detailed Git norms: [`.agent/guidelines/RULES.md`](./.agent/guidelines/RULES.md).)
+
 ## Memory (brief)
 
 **Before non-trivial work:** `.agent/tasks.json`, `.agent/logs/DECISIONS.md`, recent `.agent/logs/LOG.md`, this file, and **`.agent/guidelines/RULES.md`** for full etiquette and norms.

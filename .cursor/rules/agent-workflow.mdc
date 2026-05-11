@@ -7,6 +7,7 @@ alwaysApply: true
 
 - **Workflow & roles:** follow [AGENTS.md](../../AGENTS.md) (tasks, sequence, one-task rule, statuses, memory skim).
 - **Norms:** for PRDs, architecture output, coding, review checklist, and log etiquette, **read [.agent/guidelines/RULES.md](../../.agent/guidelines/RULES.md)** when doing substantive work (not trivial one-line edits).
+- **Git (coder tasks):** one branch per task (`task/<id>-slug` off `main`), **commit + push to `origin` before marking task `review`**; **`review` = merge-ready into `main`**, then task → **`done`** after merge. See **AGENTS.md** and RULES §Version control.
 
 **Shortcuts:** Cursor slash commands live under `.cursor/commands/` (`/start-work`, `/prd`, `/make-tasks`, etc.). Coordinators delegate via the **`Task` tool**, not simulated slash commands.
 

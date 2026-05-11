@@ -28,7 +28,9 @@ Train → Fight → Earn → Upgrade → Unlock → Repeat
 
 ## 2.3 Aesthetic Identity
 - Romanticized “fairy Paris”
-- Minimalist stickman + elegant effects
+- **Combat presentation:** Reference **Final Fantasy Brave Exvius (FFBE)** for **battle framing** — portrait-friendly stage, side / pseudo-depth placement of combatants, clear UI hierarchy for abilities and tempo (not necessarily every FFBE mechanic; use as layout and camera/readability reference).
+- **Characters:** **Pixel-art** sprites in combat (readable at mobile sizes). Early MVP screens may use placeholders; sprite pipeline and atlas discipline should converge on this look.
+- **Supersedes:** The earlier “minimalist stickman + elegant effects” line for **in-combat** hero/enemy depiction; elegant VFX Layer on top is still desirable.
 - Poetic, melancholic tone
 
 ## 2.4 Mobile First

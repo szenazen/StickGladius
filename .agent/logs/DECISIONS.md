@@ -37,3 +37,33 @@ Qwen3.6 is strongest for repo-grounded engineering work. GPT-OSS is useful for s
 
 **Implications**
 Default to Qwen3.6 for implementation and code-aware reasoning.
+
+---
+
+### DEC-003 — Combat visuals: FFBE-style framing + pixel art
+
+**Decision**
+- Battle UI and camera/readability targets **Final Fantasy Brave Exvius–style** presentation (portrait stage, placement of units, combat chrome).
+- Combatants are **pixel-art** characters (sprites), not stickman, for the intended ship-quality look. Placeholder art is OK until the sprite pipeline lands.
+
+**Why**
+Locks implementation and asset tasks (esp. Phase 1 combat UI) to a concrete modern mobile RPG reference the team agrees on.
+
+**Implications**
+- Hub/navigation stubs do not define final art direction; **mvp-06** (and follow-on visual tasks) should plan for FFBE-inspired layout + pixel sprites.
+- PRD §2.3 updated accordingly; revise tasks if placeholders stay too long without a dated art pipeline task.
+
+---
+
+### DEC-004 — Task branches, commits, and merge semantics
+
+**Decision**
+- Each **coder task** uses a branch **`task/<task-id>-short-slug`** from **`main`** (or repo default integration branch).
+- Closing out implementation: **commit** focused change(s), **push to `origin`**, set task status **`review`** in **`tasks.json`** (`review` means **merge-ready** into **`main`**). After merge, mark task **`done`**.
+
+**Why**
+Keeps CI/review tractable and pairs git history one-to-one with the task queue.
+
+**Implications**
+- OpenCode **coder** must be allowed **`git`** commit/push/branch operations (configured in **`opencode.json`**).
+- Direct pushes to **`main`** only for declared exceptions (e.g. hotfix).

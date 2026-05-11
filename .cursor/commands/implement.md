@@ -14,8 +14,10 @@ Read first when relevant:
 
 Rules:
 - Read relevant files first.
+- Work on **`task/<task-id>-slug`** from **`main`** for queued tasks when using `tasks.json`.
 - Make the smallest useful change.
 - Follow existing project patterns.
 - Add or update tests when appropriate.
 - Run the most relevant validation command.
-- Summarize changed files and validation result.
+- When ready for review: atomic **commit**(s), **`git push origin <branch>`**, update task **`review`** (= merge-ready).
+- Summarize branch, validation, changed files, and task status (`review` or `blocked`).

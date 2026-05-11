@@ -69,8 +69,17 @@ Architecture output should include:
 - Validate inputs at boundaries.
 - Handle errors intentionally.
 - Keep public APIs stable unless the task requires changing them.
-- Do not commit, push, or delete files unless explicitly instructed.
 - Never expose or print secrets.
+
+## Version control (Git)
+
+Cadence aligns with [.agent/tasks.json](../../.agent/tasks.json) and **`AGENTS.md`**:
+
+- **Branch:** For each coder task, use a dedicated branch **`task/<task-id>-short-slug`** from **`main`**. Implement only that task’s scope on that branch.
+- **Commit:** Prefer **atomic** commits: one cohesive commit before handoff is ideal; otherwise a small, narrated sequence. Message should reference the **task id** (e.g. `mvp-03: add combat sequences`).
+- **Push:** **`git push origin <branch>`** when setting the task to **`review`** so the branch is visible for PR/merge. Do **not** push speculative work solely on `main` unless the maintainer declares a hotfix exception.
+- **Statuses:** **`review`** = branch is ready to merge to **`main`**. After merge (and retention of history as the team prefers), mark the task **`done`**.
+- **Safety:** No `--force` to **`main`** or shared protected branches unless a maintainer explicitly instructs recovery steps. Avoid destructive **`git`** operations unrelated to the task.
 
 ## Review rules
 
@@ -84,3 +93,4 @@ A review should check:
 - security risks
 - operational risks
 - consistency with existing patterns
+- **Merge readiness:** confirm the change lives on a **`task/<id>-...`** branch that is **pushed** with an **atomic-ish** commit naming the task; **`tasks.json` status `review`** aligns with merging to **`main`** (see **AGENTS.md** / RULES §Version control).
