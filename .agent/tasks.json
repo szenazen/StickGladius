@@ -55,7 +55,7 @@
     {
       "id": "mvp-03",
       "title": "Combat data layer (Hit, AttackSequence, sample combos)",
-      "status": "todo",
+      "status": "review",
       "priority": 2,
       "agent": "coder",
       "description": "Implement PRD §4.2.13 modular combat data: AttackSequence composed of Hits with timing, type, damage, and telegraph id (string key for MVP). Provide at least one player attack sequence and one enemy combo (multi-hit). Load from Kotlin definitions or bundled JSON—pick one approach and document in code comments.",
@@ -73,7 +73,7 @@
         "./gradlew test"
       ],
       "notes": "Defer animation assets: telegraph ids can map to placeholders. Stamina fields can be stubbed constants.",
-      "result": ""
+      "result": "Kotlin-authored AttackSequence/Hit models with deterministic hitsInResolveOrder(); SampleSequences (player 2-hit + enemy 3-hit combo); CombatModelsTest covers ordering + samples. No new Gradle deps."
     },
     {
       "id": "mvp-04",

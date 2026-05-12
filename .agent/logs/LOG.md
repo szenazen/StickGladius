@@ -280,3 +280,32 @@ Deterministic linkage between **`tasks.json`**, git history, and PR/merge hygien
 **Follow-ups**
 
 - [ ] Ensure CI runs on **`task/**`** branches once added.
+
+### 2026-05-11 — Coder: mvp-03 combat data models
+
+**Context**
+
+`/next-task` — combat prelude before engine/UI (`mvp-05`/`mvp-06`).
+
+**Decision / Change**
+
+Added **`Hit`**, **`AttackSequence`**, **`HitPresentationType`**, deterministic **`hitsInResolveOrder()`**, **`SampleSequences`** (player 2-hit + enemy 3-hit), **`CombatModelsTest`** JVM coverage.
+
+**Reason**
+
+PRD §4.2.13 data-driven modular combat baseline without Android coupling.
+
+**Files touched**
+
+- `app/src/main/java/com/example/stickgladius/combat/CombatModels.kt`
+- `app/src/main/java/com/example/stickgladius/combat/SampleSequences.kt`
+- `app/src/test/java/com/example/stickgladius/combat/CombatModelsTest.kt`
+- `.agent/tasks.json` (`mvp-03` → `review`)
+
+**Validation**
+
+- `./gradlew test` locally recommended (sandbox lacked JDK).
+
+**Follow-ups**
+
+- [ ] Merge **`mvp-02`** to unblock **`mvp-04`** dependency if planner relies on **`done`** only for **`mvp-02`** (currently **`review`**).
